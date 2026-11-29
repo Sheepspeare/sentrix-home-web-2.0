@@ -1,5 +1,6 @@
 # Sentrix 与 PhotoBench 开发约定
 
+- 11/29规划契约修复712ce2b9已独立部署8314，豆包同16真实复测已启动；Plus随后，首16规划/服务检查过后各补65到81。231回归/类型检查、81旧Flash合法规划重放及两模型真实schema预检通过；QA2/Judge2、温0top_p1、128K100/600复用冻结相册。主聊wake bd0edbe2，旧实验与Flash封存保持；见T006。
 - 11/29 22:42扩测：豆包上周55/81、原30c48/81；改进bc81答评齐14/81=17.28%，56题planner_blocked（168次HTTP200，167 invalid_requirement/1条件来源校验），须分析规划输出校验阻断，未改代码重跑。Q3 9/16且有3次服务错误（含1×502）待核；Plus扩测排队。根分区余6.3GiB/home9.0GiB，见T006。
 - 11/29用户授权扩测：三代码ffec/30c/bc×豆包Plus同81（排两超128K异常），复用64仅新增422QA；三组豆包已启动各2QA/2Judge，Plus后接。119本地先保原16在飞，排队续40至56同云旧答配对。扩测数据放100 /var/tmp独立分区；原Flash封存。有效wake云aeaf0df6/本地f288b665，见T006与复测expanded/PLAN.md。
 - 11/29云端两代码×豆包/Plus首16答评全齐：上周/本周原代码豆包87.5%/75%，Plus62.5%/87.5%；同题豆包12同1升3降、Plus12同4升0降。64Judge原包已核，全200；本周豆包唯一ReadTimeout为max_tokens1探测。49da回调已验收；119 Q3首16仍运行，有效wake535997c3，原Flash四全量继续封存；首16停验收不自动扩大。见T006及audit/model-code-retest-20261129/RESULTS-first16.md。

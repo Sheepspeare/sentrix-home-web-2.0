@@ -1,5 +1,19 @@
 # T006 主线集成与跨相册媒体共享
 
+## 2026-11-29 23:39｜规划条件契约修复并启动两模型复测（当前有效）
+
+用户授权修复后复测。独立业务分支codex/planner-contract-fix-20261129从实际活动冻结bc736153建立，提交712ce2b9d3414b33d2b6b79d48fe9f27a6e71dc0已push；只替换intent/query_conditions/goal_planner三业务文件。Planner schema按条件类型约束对应角色，提示从同一角色定义生成，解析保留原严格判定并把具体字段错误反馈给重试；不静默改角色、不丢题设条件。231项相关回归、Ruff、三文件mypy通过；相对日期旧断言在bc原版也同样失败，未扩大修改。
+
+服务器独立根/home/realmagic/xy/benchmarks/atm-bench/experiments/planner-contract-retest-20261129，完整release其余py与bc冻结manifest逐SHA相同。单独相册SQLite副本/独立向量索引，复用原媒体与向量，0新建库/embedding。独立8314按阶段顺序供两模型使用，原8310/8311/8313、119及旧Flash四全量不变。业务712ce2b9，helper提交513a0630/SHA b11463a23898e4754d635107a5ec251723cbf13f4ec27b3d19f56bd56be67eff已同步。
+
+离线重放0模型调用：81份旧Flash合法规划全保留，170份原实际invalid_requirement拒绝输出仍严格拒绝并带具体解释；豆包与Plus真实新schema预检各1次HTTP200且规划通过。初次离线helper筛选与原归一顺序不一致已修并提交，原失败另存offline-initial-helper-failure.json，当前failure不存在，不据此重放QA。
+
+控制器3865085实际存活，豆包first16已启动run code-model-planner-fixed-doubao-1795966749；effective已核代码712ce2b9、131072上下文、workers2、100模型/600工具。Plus尚排队。顺序为豆包16→Plus16→豆包65→Plus65，每阶段QA2后同豆包native_v2 Judge2。首16须16保存、每题Planner通过、0planner_blocked及0ModelServiceError才扩大81；剔除两313K异常，不自动1013。新QA统一temperature0/top_p1/关思考，原豆包默认采样与此不同，比较须写明配置差异，不能把全部变化归代码。
+
+主聊完成/异常回调bd0edbe2-91fb-46e3-89e6-b54e2f6a3604已在launch前注册，doctor健康queue；本机audit/model-code-retest-20261129/planner-fix/monitor/latest已实际收到run短状态，非仅注册。根controller-launch与各阶段launch已存在，不得重prepare/clone/launch。失败按实际QA/Judge/gate阶段仅续缺项，保成功及原包；所有答案轨迹HTTP原包和逐题计算留100，本机仅短摘要。home余6.38GiB，每阶段前2GiB空间门槛。
+
+后续回调：先读本机monitor/latest/terminal/observer-error及服务器根failure/terminal/controller.log、各planner-fixed/{doubao-first16,plus-first16,doubao-remaining65,plus-remaining65}的started/effective/qa-terminal/terminal/gate/failure；比较同题旧新分数、规划阻断、条件保留、真实HTTP/Token/工具/视觉/时延。新旧答案和分独立保存。普通预算/模型墙钟超时计错；服务异常及待评分保null。未完成前不得称提升。维护两AGENTS/T006。
+
 ## 2026-11-29｜Flash与豆包同题规划对照已确认接口缺陷
 
 
