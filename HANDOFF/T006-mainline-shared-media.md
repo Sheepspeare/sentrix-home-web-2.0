@@ -1916,3 +1916,15 @@ aab21239控制器成功：18既有结果保留（原14+GET投影4），preserved
 本机3cf6bdab/21e7f128/e45f95d6恢复helper与68f8f27b汇总源更新，Ruff/compile通过，本机提交后同步；初版resume SHA2e6b8843aa298414cfa5264322f8590d85b44de8d48e439a6d0237136d9f349e及continue_four初版SHA b2cc04821a39628168da179911338a9dbe2c80b5afcade1bc261f25a0633b1db已核，后续两小修改已传，最后文件SHA需再落receipt。read_legacy_snapshots仅评分进程兼读JSON/split；authoritative_scores最后覆盖历史旧分，避免已选24重跑分被旧源覆盖。live_quality_review已接恢复根，原Planner8仍显式接版本。
 
 主聊有效wake b97780a4-5453-42fc-8c12-3d57879f54af，本机audit/full-disk-recovery-20261127仅短状态，全部完整文件/原包只100。已有launch禁止重放；失败分QA/Judge/存储只续missing，不放宽JSON。27补跑missing9仍原PID2983173/wake265d继续，不重复。最终需核全1013与定义SHA/答案评分指纹、HTTP/Token/时延和002005指标；65接回结果的具体失败原因待核，不能都称正常成功。
+
+## 2026-11-29｜Flash封存与代码/模型首16复测
+
+用户要求无额度先封存，并用豆包2.1 Lite、Qwen3.7 Plus核上周基线与本周原30c代码；本地119 Strata IQ3_XXS与云Flash同题对比。已完成四组封存清单：100/experiments/flash-sealed-20261129，四QA3029275/76/77/78保持T，各产品16条未收尾记录单列，未重启/取消/重QA或评分。manifest仅记录源SHA与状态文件SHA，原证据原地保留，不复制整库。seal_flash.py SHA41b14986本机/远端一致。
+
+豆包18107真实小请求返回doubao-seed-2-1-lite-260915/48Token；Plus18108初ConnectTimeout、再次实际成功qwen3.7-plus/15Token，不能据第一次断言额度不可用。两入口16K仅旧应用元数据，本次产品上下文统一131072。两代码使用独立8310/8311、各独立冻结SQLite副本/共享媒体，既有向量构本地索引0embedding；100600大预算/关思考/2QA，每种模型两代码并行，先豆包后Plus，每组16后停验收，再扩83。选原83顺序前16，排除用户已指定不重跑的230bf920/8f1df1d0两巨大异常，题单SHA冻结。原Flash旧答案复用，同豆包native_v2 Judge2重评后才比较模型，原Flash分保留；历史约75全量/旧相册不能和诊断16/83直接比。新helper6213486b已本机Ruff/compile及1针对测试通过并push，部署SHA逐文件核对；未修改Agent业务。
+
+100/model-code-retest-20261129/controller.py --launch已确认PID3173787（当前准备阶段，不据此称QA已答）；wake37fb840a-18fb-485a-b57e-51269c784946主聊、状态monitor只回短JSON。已有controller-intent/intent不得重prepare/launch，失败按实际阶段保成功、仅缺项恢复。全部完整答案/轨迹/raw和统计留100。
+
+119通过本机-J100登录asus@192.168.1.119。本地权重/home/asus/ai/strata/models/IQ3_XXS，44G+27G两分片及866M mmproj；Strata0.2.20(build0.1.66)，原serve.log明确stopped，本次新启动预检外层PID963779，目录/home/asus/xy/experiments/strata-retest-20261129。原安装配置131072/kv int8/kv resident20480/auto expertcache，绑定119IP8081、parallel1；119原WeMM等GPU约12GB保持。18138是云Flash转发，不能当本地。wakeaa6f03ae-ccb6-4067-99b6-03165fa940eb独立基础预检，成功后仍须实际图像输入验证，再固定代码/同相册/同16发本地QA。GSQ-RCO处理+IQ3_XXS+Strata的总部署差异不可全归3bit量化。
+
+后续：核准备与旧来源SHA、相册18表、实际模型/工具/视觉；豆包裁判统一复评旧Flash同题，报逐题一致/改善/退化、成本时延及服务异常。模型预算/普通墙钟按错，服务异常与未分null。原27故障补跑仍2服务失败、未发布accepted override，封存不盲试；旧Flash64未收尾不能当已完成。两需求002005未结项。
