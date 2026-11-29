@@ -1,5 +1,14 @@
 # T006 主线集成与跨相册媒体共享
 
+## 2026-11-29｜旧云端监控回调已核，本周原代码豆包首16为75%
+
+37fb840a旧控制器回调失败，原因仍是上周组首启reasoning_max_steps校验QA0，并非恢复任务失败。原控制器等本周原代码子任务结束后才返回旧失败，未启动Plus。恢复控制器3189129及独立监控49da7cf8保持，禁止重放旧controller/prepare/launch。上周恢复组已完成16题QA、进入评分；本周原30c豆包16题答题评分全齐QS75%=12/16，当前无预算/墙钟无答项。12份answered_with_gap与4份answered是Agent终态，与12分不是同一概念。
+
+完成组acceptance.json已在100/model-code-retest-20261129/this-week-original/doubao保存。294源码SHA、固定16唯一UUID/题定义SHA及相册准备回执通过，0新embedding/import。16Judge HTTP全200、原温0max2048/关思考/无图输入，16唯一响应、20912Token与评分汇总相符。Agent边界捕获340请求含93个max_tokens=1诊断探测；339 HTTP200、1无HTTP状态且无usage，已知1478082Token、27含图请求。这是传输层总量，不能把340全叫Agent决策轮次，也不能说Agent原包全200；具体失败类别后续分项。审计只读原包、不发模型。helper a0cca81d本机Ruff/compile、提交push后同步，SHA e828dd6b2f6526c9632a35859e4c34562d450a2ee150081e4f5708db127d7aea匹配。
+
+该75%仅本轮固定诊断16题，不据此认定历史1013约75%已复现。须待上周同16评分完成再同题配对；Plus尚未启动、由有效恢复控制器接续。本地Q3原run code-model-last-week-strata-1795945628仍运行，535997c3有效；旧Flash四全量封存保持。完整证据仍只100，本机仅短回执；不因本次迟到通知重启或重评。
+
+
 ## 2026-11-29｜Strata三项预检通过，首16配对复测已启动
 
 119 Strata PID963806保持，真实入口192.168.1.119:8081，131072上下文/单槽。文本与原生工具调用通过；本轮实际发送224×224左右红蓝色卡，正确返回左右颜色，HTTP200、90Token、2.89秒，关思考。完整请求/响应只留100/model-code-retest-20261129/local-vision-probe；权重头确认为Qwen3.8-Flash-Next GSQ-RCO、qwen4exp，GGUF v3/IQ3_XXS两分片，不能据文件名断言与云端权重相同。原WeMM/embedding保留。aa6f03ae回调已核，本地基础预检完成不等于QA完成。
