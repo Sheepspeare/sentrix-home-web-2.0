@@ -24,6 +24,10 @@ FROZEN = B / "qwen38-flash-20261124/snapshots/atm-flash-no-thinking-final-202611
 ORIGINAL_DATA = "/var/tmp/sentrix-qwen38-flash-20261124/product-data"
 SCOPE = "PhotoBench-20261124-221506-2026.11.17-atm-sources-addresses-qwen3.8-flash"
 EVAL = B / "flash-dual-baseline-20261126/release/apps/photobench/src"
+UNIT_PREFIX = "sentrix-retest-20261129-"
+QA_CONCURRENCY = 2
+CHAT_TIMEOUT = 120
+HTTP_TIMEOUT = 180
 MODELS = {
     "doubao": ("doubao-seed-2.1-lite", "http://127.0.0.1:18107/v1", "doubao"),
     "plus": ("qwen3.7-plus", "http://127.0.0.1:18108/v1", "qwen"),
@@ -95,7 +99,9 @@ def prepare():
         "ids": ids,
         "context_tokens": 131072,
         "budget": {"model": 100, "tool": 600},
-        "qa_concurrency": 2,
+        "qa_concurrency": QA_CONCURRENCY,
+        "chat_timeout_s": CHAT_TIMEOUT,
+        "model_http_timeout_s": HTTP_TIMEOUT,
         "judge_concurrency": 2,
         "album": str(FROZEN),
         "album_db_sha256": sha(FROZEN / "sentrix.db"),
@@ -161,7 +167,7 @@ def prepare():
     save(ROOT / "prepared.json", {"status": "completed", "at": time.time(), "groups": list(CODES)})
 
 
-def configure(name, model_key):
+def configure(name, model_key, attempt=None):
     op = support()
     plan = json.loads((ROOT / "intent.json").read_text())
     group = plan["code_groups"][name]
@@ -182,19 +188,21 @@ def configure(name, model_key):
         SENTRIX_VLM_MODEL=model,
         SENTRIX_VLM_CONTEXT_TOKENS="131072",
         SENTRIX_VLM_REASONING_CONTEXT_TOKENS="131072",
-        SENTRIX_AGENT_TURN_MAX_WORKERS="2",
+        SENTRIX_AGENT_TURN_MAX_WORKERS=str(QA_CONCURRENCY),
+        SENTRIX_CHAT_TIMEOUT_S=str(CHAT_TIMEOUT),
+        SENTRIX_VLM_TIMEOUT_S=str(HTTP_TIMEOUT),
         SENTRIX_REASONING_MAX_MODEL_CALLS="100",
         SENTRIX_REASONING_MAX_TOOL_CALLS="600",
         SENTRIX_REASONING_MAX_SEARCH_CALLS="100",
         SENTRIX_REASONING_MAX_OTHER_TOOL_CALLS="500",
         RETEST_MODEL_URL=url,
         RETEST_PROVIDER=provider,
-        RETEST_HTTP_DIR=str(folder / model_key / "agent-http/raw"),
+        RETEST_HTTP_DIR=str(folder / (attempt or model_key) / "agent-http/raw"),
     )
     envfile = folder / "api.env"
     envfile.write_text("".join(k + "=" + json.dumps(str(v)) + "\n" for k, v in sorted(env.items())))
     envfile.chmod(0o600)
-    unit_name = "sentrix-retest-20261129-" + name + ".service"
+    unit_name = UNIT_PREFIX + name + ".service"
     unit = Path.home() / ".config/systemd/user" / unit_name
     unit.write_text(
         f"[Unit]\nDescription=Isolated code/model retest {name}\n[Service]\n"
@@ -209,11 +217,11 @@ def configure(name, model_key):
     for _ in range(90):
         try:
             d = op.get(group["port"], "diagnostics")["runtime_configuration"]
-            assert d["vlm_context_tokens"] == 131072 and d["agent_turn_workers"] == 2
+            assert d["vlm_context_tokens"] == 131072 and d["agent_turn_workers"] == QA_CONCURRENCY
             assert d["reasoning_max_model_calls"] == 100 and d["reasoning_max_tool_calls"] == 600
             assert d["vlm_base_url"].rstrip("/") == url
             save(
-                folder / model_key / "effective.json",
+                folder / (attempt or model_key) / "effective.json",
                 {
                     "at": time.time(),
                     "runtime": {
@@ -238,16 +246,16 @@ def configure(name, model_key):
     raise RuntimeError("Isolated product startup/effective configuration not verified")
 
 
-def run_group(name, model_key):
+def run_group(name, model_key, attempt=None):
     from photobench.application.run_execution.service import RunRequest
     from photobench.bootstrap.container import Container
     from photobench.config import Settings
     from photobench.domain.runtime.ports import RunRuntimeSnapshot
 
     op = support()
-    folder = ROOT / name / model_key
+    folder = ROOT / name / (attempt or model_key)
     folder.mkdir()
-    group, unit = configure(name, model_key)
+    group, unit = configure(name, model_key, attempt)
     # Freeze the actual same sixteen definitions; no preparation/build phase is scheduled.
     snapshot = json.loads((ROOT / "snapshot16.json").read_text())
     cfg = folder / "config"
@@ -263,10 +271,18 @@ def run_group(name, model_key):
     runtime["product_settings"].update(
         vlm_context_tokens=131072,
         vlm_reasoning_context_tokens=131072,
-        agent_turn_workers=2,
+        agent_turn_workers=QA_CONCURRENCY,
+        chat_timeout_s=CHAT_TIMEOUT,
+        vlm_timeout_s=HTTP_TIMEOUT,
         reasoning_max_model_calls=100,
         reasoning_max_tool_calls=600,
     )
+    # Both versions enforce the shared model-call budget. The older product has
+    # no reasoning_max_steps setting; this field came from the newer evaluator.
+    actual = op.get(group["port"], "diagnostics")["runtime_configuration"]
+    assert actual["reasoning_max_model_calls"] == 100
+    if "reasoning_max_steps" not in actual:
+        runtime["product_settings"].pop("reasoning_max_steps", None)
     save(cfg / "runtime_connection.json", runtime)
     _, _, eval_env = op.process_environment(8877)
     settings = Settings(
@@ -275,7 +291,7 @@ def run_group(name, model_key):
         data_root=Path(eval_env["PHOTOBENCH_DATA_ROOT"]),
         sentrix_repo_root=Path(group["release"]),
         sentrix_api_url=runtime["sentrix_url"],
-        qa_concurrency=2,
+        qa_concurrency=QA_CONCURRENCY,
         sentrix_service_unit=unit,
         sentrix_start_command="systemctl --user start " + unit,
         sentrix_pid_file=folder / "api.pid.json",
@@ -296,7 +312,7 @@ def run_group(name, model_key):
         mode="reuse",
         scope_id=SCOPE,
         frozen_qa_snapshot=snapshot,
-        qa_concurrency=2,
+        qa_concurrency=QA_CONCURRENCY,
         reasoning=True,
         graph_enabled=True,
         defer_scoring=True,
@@ -322,14 +338,14 @@ def run_group(name, model_key):
         },
     )
     assert result["status"] in {"completed", "completed_with_errors"}, result.get("fatal_error")
-    score(name, model_key, state)
+    score(name, model_key, state, attempt)
 
 
-def score(name, model_key, state):
+def score(name, model_key, state, attempt=None):
     from photobench.application.run_execution.judge import JudgeRunner
     from photobench.infrastructure.http.client import HttpxJsonClient
 
-    output = ROOT / name / model_key / "judge"
+    output = ROOT / name / (attempt or model_key) / "judge"
     output.mkdir()
     previous = json.loads((B / "representative83-priority-20261127/intent.json").read_text())
     protocol = json.loads((B / "representative83-priority-20261127/protocol.json").read_text())
@@ -364,7 +380,7 @@ def score(name, model_key, state):
     )
     result = scorer.score_saved(source, protocol, output, runner, concurrency=2)
     save(
-        ROOT / name / model_key / "terminal.json",
+        ROOT / name / (attempt or model_key) / "terminal.json",
         {
             "status": result["status"],
             "qa_count": len(state["items"]),
@@ -375,17 +391,19 @@ def score(name, model_key, state):
     )
 
 
-def launch(name, model_key):
+def launch(name, model_key, attempt=None):
     folder = ROOT / name
-    record = folder / (model_key + "-launch.json")
+    key = attempt or model_key
+    record = folder / (key + "-launch.json")
     assert not record.exists(), "Existing launch; inspect instead of replay"
     env = os.environ.copy()
     env.pop("PHOTOBENCH_SPLIT_RESULTS", None)
     env["PYTHONPATH"] = str(EVAL)
-    log = (folder / (model_key + "-worker.log")).open("x")
-    child = subprocess.Popen(
-        [PYTHON, __file__, "worker", name, model_key], env=env, stdout=log, stderr=log, start_new_session=True
-    )
+    log = (folder / (key + "-worker.log")).open("x")
+    command = [PYTHON, __file__, "worker", name, model_key]
+    if attempt:
+        command += ["--attempt", attempt]
+    child = subprocess.Popen(command, env=env, stdout=log, stderr=log, start_new_session=True)
     save(record, {"pid": child.pid, "at": time.time()})
     return child
 
@@ -395,14 +413,15 @@ def main():
     p.add_argument("action", choices=["prepare", "worker", "launch"])
     p.add_argument("group", nargs="?")
     p.add_argument("model", nargs="?", choices=list(MODELS))
+    p.add_argument("--attempt")
     a = p.parse_args()
     if a.action == "prepare":
         prepare()
     elif a.action == "worker":
         try:
-            run_group(a.group, a.model)
+            run_group(a.group, a.model, a.attempt)
         except Exception as error:
-            folder = ROOT / a.group / a.model
+            folder = ROOT / a.group / (a.attempt or a.model)
             folder.mkdir(exist_ok=True)
             save(
                 folder / "failure.json",
@@ -410,7 +429,7 @@ def main():
             )
             raise
     else:
-        child = launch(a.group, a.model)
+        child = launch(a.group, a.model, a.attempt)
         print(json.dumps({"pid": child.pid}))
 
 

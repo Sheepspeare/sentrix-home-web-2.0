@@ -12,7 +12,7 @@ B = "/home/realmagic/xy/benchmarks/atm-bench/experiments/model-code-retest-20261
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("kind", choices=["cloud", "strata"])
+    p.add_argument("kind", choices=["cloud", "cloud-recovery", "strata", "local"])
     p.add_argument("output", type=Path)
     a = p.parse_args()
     a.output.mkdir(parents=True, exist_ok=True)
@@ -20,11 +20,12 @@ def main():
     deadline = time.time() + 24 * 3600
     while time.time() < deadline:
         command = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
-        if a.kind == "cloud":
+        if a.kind in {"cloud", "cloud-recovery", "local"}:
+            script = {"cloud": "controller", "cloud-recovery": "resume_cloud", "local": "local_q3"}[a.kind]
             command += [
                 "192.168.0.100",
                 f"{'/home/realmagic/xy/releases/psh-b2030e1-100-20261117/.venv/bin/python'} "
-                f"{B}/controller.py --status",
+                f"{B}/{script}.py --status",
             ]
         else:
             command += [
