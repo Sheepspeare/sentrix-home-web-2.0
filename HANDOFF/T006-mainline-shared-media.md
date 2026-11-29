@@ -1,5 +1,31 @@
 # T006 主线集成与跨相册媒体共享
 
+## 2026-11-30 02:57｜本地首16验收与追加40评分恢复
+
+535997c3回调已只读核完成，不重跑首16。服务器local-q3-cloudflash-retest-20261129/paired-first16-acceptance.json新存验收：16唯一UUID/定义SHA、原云答案SHA、当前292源码SHA与相册0导入0embedding回执一致；两组有效分逐evaluation_turn/answer_fingerprint核对。本地16有效9分、云15有效11分加1普通timeout计错，固定16原始QS56.25%/68.75%；12同分、本地1升3降。5题记录本地ModelServiceError（4端点连接超时、1结构输出502），其中1题仍得1分；无该错误的11题两边均8分，此为诊断子集，不能当修正最终模型分。
+
+原包请求SHA与响应ID唯一校验：本地608实际QA HTTP=603×200/4传输错误无HTTP状态/1×502，已知19242229Token、5无usage，69含图请求；另2011 max_tokens1探测=609×200/1402无HTTP状态，已知8526Token，单列不能混成QA轮数。实际失败重试消耗保留，未知usage不填0。两组Judge15/14真实HTTP全200，Token20415/18069，与终态统计相符，关思考温0max2048同native_v2。只核保存请求SHA/解析响应ID，未重新构造原响应字节，不能声称response原始字节SHA独立复算；本地wall_clock字段也尚不等于已验入队到交付时延。
+
+追加40原controller3475499已因云旧答评分缺父目录退出，46283亦退出；本地QA46282保持Ssl，不重派。新recover_local_pair.py本机Ruff/compile通过、提交push365310b8，局部新增helper远端SHA8d508599281989bf5c53a5611477b7e9641018768113f3fb4cceeebaf0d22074一致，不改原活动expand/retest/API。只恢复40份既有云答案评分，显式用豆包key，QA0；原缺目录错误及原日志保留。新scorePID53121已Ssl，protocol确认豆包native_v2，各2Judge。
+
+新完整观察wake04911cb6-44af-485f-b3af-a9fd787462e3已在评分launch前注册，主聊/健康queue，直接只读同时观察本地40 QA与新云40评分，remote pair-recovery1/progress已回写。原f288旧controller失败回调不据此重启。后续先看100 /var/tmp/sentrix-model-code-retest-expanded-20261129/local-q3/pair-recovery1/{intent,launch,progress,terminal,*failure}.json及last-week两组terminal/scoring-state；已有launch只attach，完成合16+40核56定义SHA/答案评分来源、同题质量和服务异常。完整原包/答案/轨迹及计算只100，本机仅短摘要。原Flash封存/其他实验及119服务保持。
+
+## 2026-11-30 02:53｜本地Q3首16完成，追加40已启动
+
+本机local/terminal收到首16真实终态，远端local-q3-cloudflash-retest-20261129/terminal完成。16份均评分，原始QS9/16=56.25%；终态7 answered_with_gap/2 answered/5 model_error/1 planner_blocked/1 timeout，其中5题调用记录存在ModelServiceError，尚未逐题区分恢复成功与服务故障影响。云端既有同16旧答案统一豆包Judge得到15有效11分、1普通墙钟失败，固定16计错口径11/16=68.75%；不能把12.5个百分点差异直接归量化，须核5题服务影响与共同正常子集。
+
+授权追加40已实际启动run code-model-last-week-strata-1795978410，worker46282存活，controller3475499存活，不重launch。local-q3/last-week/cloud-flash-reused/failure记录缺失judge目录FileNotFoundError，score-cloud46283亦尚存活（可能已成僵尸，不能据kill0判断工作正常），需读原日志修复独立评分阶段，不动本地在飞QA。原独立监控f288b665保持，不因该错误重答。完整数据仍只100。
+
+同次只读核规划修复豆包余65已有44保存，累计60/81答、已评首16的75%；Plus仍首16已评68.75%、余65排队。修复根home余4.79GiB。当前只是进度查询，没有重启、改配置或新发模型审计。
+
+## 2026-11-30 00:35｜修复版首16完成、扩大81中发现上下文限制不一致
+
+现场只读核新实验：豆包first16与Plus first16各16完整评分，native_v2归一QS分别0.75（12/16）与0.6875（11/16），0缺分/0评分失败/0needs_review；两组Planner gate通过、0planner_blocked与0 ModelServiceError。豆包16的termination为9 answered_with_gap/6 answered/1 model_error；Plus为8 answered_with_gap/8 answered。不能以gate通过宣称所有答题配置均无缺陷。
+
+控制器3865085与豆包remaining65 worker3973176实际存活，run code-model-planner-fixed-doubao-1795970033；00:34:47已保存0个新结果（仅开跑约1分钟，不能当未运行），Plus remaining65排队。模型共各81题计划，QA2/Judge2顺序执行，原wake bd0edbe2仍有效，无重复launch。
+
+新发现：豆包首16的atm-10e3f876虽execution_status completed，终止model_error；真实调用记录12次PromptTooLongError，实际检查窗口16384（提示词约15.6K–31.9K），不是账户/连接错误。新8314 effective之前确认两个context配置131072，但18107/v1/models当前GET返回application_context_budget_tokens=16384；须继续追查实际客户端窗口解析与优先级，不能再称128K已全链生效，也不能把这题直接归模型能力差。当前仅只读诊断，未热改/重启在飞任务，未新发模型请求。首16成绩照原运行保留，配置差异需在正式对比中单列。home余6.0GiB。
+
 ## 2026-11-29 23:39｜规划条件契约修复并启动两模型复测（当前有效）
 
 用户授权修复后复测。独立业务分支codex/planner-contract-fix-20261129从实际活动冻结bc736153建立，提交712ce2b9d3414b33d2b6b79d48fe9f27a6e71dc0已push；只替换intent/query_conditions/goal_planner三业务文件。Planner schema按条件类型约束对应角色，提示从同一角色定义生成，解析保留原严格判定并把具体字段错误反馈给重试；不静默改角色、不丢题设条件。231项相关回归、Ruff、三文件mypy通过；相对日期旧断言在bc原版也同样失败，未扩大修改。
