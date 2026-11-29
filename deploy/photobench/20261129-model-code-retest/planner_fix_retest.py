@@ -119,7 +119,7 @@ def offline():
             assert parsed is not None and not reason
             passed += 1
         for call in row["doubao_calls"]:
-            if not call["invalid_conditions"]:
+            if call["reason"] != "invalid_requirement":
                 continue
             details = []
             parsed, reason = parse_declaration(
