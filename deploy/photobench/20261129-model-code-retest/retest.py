@@ -29,6 +29,7 @@ QA_CONCURRENCY = 2
 CHAT_TIMEOUT = 120
 HTTP_TIMEOUT = 180
 SNAPSHOT_FILE = "snapshot16.json"
+MIN_FREE_GIB = 10
 MODELS = {
     "doubao": ("doubao-seed-2.1-lite", "http://127.0.0.1:18107/v1", "doubao"),
     "plus": ("qwen3.7-plus", "http://127.0.0.1:18108/v1", "qwen"),
@@ -75,7 +76,7 @@ def active(data):
 def prepare(frozen_snapshot=None):
     assert not (ROOT / "intent.json").exists(), "Inspect existing preparation; never replay"
     assert (B / "flash-sealed-20261129/receipt.json").exists()
-    assert shutil.disk_usage(ROOT).free > 10 * 1024**3
+    assert shutil.disk_usage(ROOT).free > MIN_FREE_GIB * 1024**3
     op = support()
     baseline = json.loads((B / "representative83-priority-20261127/intent.json").read_text())
     old = baseline["groups"][0]
@@ -204,6 +205,9 @@ def configure(name, model_key, attempt=None):
         RETEST_PROVIDER=provider,
         RETEST_HTTP_DIR=str(folder / (attempt or model_key) / "agent-http/raw"),
     )
+    for key in ("RETEST_TEMPERATURE", "RETEST_TOP_P"):
+        if key in os.environ:
+            env[key] = os.environ[key]
     envfile = folder / "api.env"
     envfile.write_text("".join(k + "=" + json.dumps(str(v)) + "\n" for k, v in sorted(env.items())))
     envfile.chmod(0o600)

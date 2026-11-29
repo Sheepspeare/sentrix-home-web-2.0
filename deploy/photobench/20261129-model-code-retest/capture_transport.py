@@ -28,6 +28,9 @@ def native_body(body, provider):
     else:
         result["chat_template_kwargs"] = {"enable_thinking": False}
     result["stream"] = False
+    for field, variable in (("temperature", "RETEST_TEMPERATURE"), ("top_p", "RETEST_TOP_P")):
+        if variable in os.environ:
+            result[field] = float(os.environ[variable])
     return result
 
 
