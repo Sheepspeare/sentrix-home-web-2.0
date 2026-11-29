@@ -28,6 +28,7 @@ UNIT_PREFIX = "sentrix-retest-20261129-"
 QA_CONCURRENCY = 2
 CHAT_TIMEOUT = 120
 HTTP_TIMEOUT = 180
+SNAPSHOT_FILE = "snapshot16.json"
 MODELS = {
     "doubao": ("doubao-seed-2.1-lite", "http://127.0.0.1:18107/v1", "doubao"),
     "plus": ("qwen3.7-plus", "http://127.0.0.1:18108/v1", "qwen"),
@@ -260,8 +261,8 @@ def run_group(name, model_key, attempt=None):
     folder = ROOT / name / (attempt or model_key)
     folder.mkdir()
     group, unit = configure(name, model_key, attempt)
-    # Freeze the actual same sixteen definitions; no preparation/build phase is scheduled.
-    snapshot = json.loads((ROOT / "snapshot16.json").read_text())
+    # Run only the frozen missing definitions; the album is already prepared.
+    snapshot = json.loads((ROOT / SNAPSHOT_FILE).read_text())
     cfg = folder / "config"
     shutil.copytree(B / "flash-dual-baseline-20261126/large/config", cfg)
     model, url, provider = MODELS[model_key]
@@ -325,7 +326,12 @@ def run_group(name, model_key, attempt=None):
     )
     save(
         folder / "started.json",
-        {"run_id": run, "at": time.time(), "count": 16, "qa_ids": [r["qa_id"] for r in snapshot["rows"]]},
+        {
+            "run_id": run,
+            "at": time.time(),
+            "count": len(snapshot["rows"]),
+            "qa_ids": [r["qa_id"] for r in snapshot["rows"]],
+        },
     )
     execution = container.run_execution(request)
     diagnostics = execution.client.diagnostics
