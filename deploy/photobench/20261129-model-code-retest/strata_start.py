@@ -3,6 +3,7 @@
 import json
 import socket
 import subprocess
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -139,6 +140,17 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--status" in sys.argv:
+        result = {"status": "starting", "at": time.time()}
+        for key in ("launch", "terminal", "failure"):
+            path = ROOT / (key + ".json")
+            if path.exists():
+                result[key] = json.loads(path.read_text())
+                result["status"] = {"launch": "running", "terminal": "completed", "failure": "needs_review"}[
+                    key
+                ]
+        print(json.dumps(result))
+        raise SystemExit(0)
     try:
         main()
     except Exception as error:

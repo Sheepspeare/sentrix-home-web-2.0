@@ -1,6 +1,8 @@
 """Run the authorized first-sixteen matrix and stop for review before expansion."""
 
 import json
+import os
+import subprocess
 import sys
 import time
 
@@ -70,6 +72,21 @@ def main():
 if __name__ == "__main__":
     if "--status" in sys.argv:
         print(json.dumps(status(), ensure_ascii=False))
+    elif "--launch" in sys.argv:
+        assert not (ROOT / "controller-launch.json").exists()
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(retest.EVAL)
+        env.pop("PHOTOBENCH_SPLIT_RESULTS", None)
+        with (ROOT / "controller.log").open("x") as log:
+            child = subprocess.Popen(
+                [retest.PYTHON, __file__],
+                env=env,
+                stdout=log,
+                stderr=log,
+                start_new_session=True,
+            )
+        retest.save(ROOT / "controller-launch.json", {"pid": child.pid, "at": time.time()})
+        print(json.dumps({"pid": child.pid}))
     else:
         try:
             main()
