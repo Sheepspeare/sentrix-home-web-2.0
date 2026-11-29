@@ -1,5 +1,6 @@
 # Sentrix 与 PhotoBench 开发约定
 
+- 11/29用户授权扩测：三代码ffec/30c/bc×豆包Plus同81（排两超128K异常），复用64仅新增422QA；三组豆包已启动各2QA/2Judge，Plus后接。119本地先保原16在飞，排队续40至56同云旧答配对。扩测数据放100 /var/tmp独立分区；原Flash封存。有效wake云aeaf0df6/本地f288b665，见T006与复测expanded/PLAN.md。
 - 11/29云端两代码×豆包/Plus首16答评全齐：上周/本周原代码豆包87.5%/75%，Plus62.5%/87.5%；同题豆包12同1升3降、Plus12同4升0降。64Judge原包已核，全200；本周豆包唯一ReadTimeout为max_tokens1探测。49da回调已验收；119 Q3首16仍运行，有效wake535997c3，原Flash四全量继续封存；首16停验收不自动扩大。见T006及audit/model-code-retest-20261129/RESULTS-first16.md。
 
 

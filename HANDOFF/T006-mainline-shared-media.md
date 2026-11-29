@@ -1,5 +1,17 @@
 # T006 主线集成与跨相册媒体共享
 
+## 2026-11-29｜按用户授权扩大样本，并加入本周改进版豆包和Plus
+
+当前有效范围从首16扩为三代码×两模型各81（原83减用户明确不重跑的两313K异常题），本地独立配对扩56。先16验收的旧停止点已被本次扩大授权取代，仍不自动1013。上周ffec+bounded/本周原30c/本周改进bc736153实际部署路径及source SHA已核；改进版明确取8303实际bc发布目录，不将本机未部署a067计入。上周及30c的四组首16共64份评分按旧scoring-state/acceptance SHA保留，只新增422QA，旧成功不重答不重评。
+
+100扩测根 /var/tmp/sentrix-model-code-retest-expanded-20261129；原home约9.4GiB，根分区原23.7GiB。旧两代码data直接链接既有复测副本，改进版另复制冻结SQLite、共享媒体、使用保存向量建索引，0新import/embedding；其他原库cache不动。新准备及intent/每组missing快照均已落盘，禁止重放prepare/clone。云controller3475495，三组豆包run尾1795954830已真实启动：上周65缺题、本周原65缺题、改进81题；各2QA，实际8310/8311/8313、128K/100600配置已核。首批17HTTP全200/关思考，11个非max_tokens1诊断探测。各组答完后豆包同native_v2/温0max2048/noGT Judge2，三组豆包完成后再启动Plus三组，不把queued称已运行。QA采样沿用服务默认，未写温0。
+
+本地扩测controller3475499仅排队等待原local-q3-cloudflash-retest-20261129/terminal.json，原controller3196403/QA3197537保持，不重启在飞。配对源为representative83-missing-qa-20261127-v7/large明确128K的59题，按原序排3题明确服务故障，保留普通模型预算/上下文/墙钟失败，选择不看得分。56题中原16全部复用，只增40；原16完成并空闲后复用8312/同data，上周代码/单槽/128K100600/HTTP1800/题级3660。云端旧答同豆包Judge追加复评分，不发新云Flash。须按56的定义SHA和答案版本配对，六组81另报交集，不能混用题单。权重/采样/后端差异仍须随本地结论说明。
+
+helper81978a59及watcher f1712f05本机Ruff/compile、原生thinking捕获测试通过，subset检查顺序/定义不变/源不变/重复或未知ID拒绝通过。仅同步新根expand.py SHA fbc01b01d3b3b9a073908d6eb893d0eef30944f41ed3a31db38ed05ab0c19fce和retest.py SHA b21afa83c8923177c194b5dac5a972a46ebbf3fba6d4b7c59eacdc8462335b8d，远端一致；原在跑local_q3.py及旧retets文件未热更，Agent业务源码不改。
+
+主聊新wake云aeaf0df6-5be9-46db-97c8-887e3ae9fd34、本地f288b665-c870-4188-9eb5-861b49468e14已注册且latest已回读，独立监控7天；原535997c3首16监控保留。仅取短状态到audit/model-code-retest-20261129/expanded/{cloud,local}，完整证据只100。失败先分controller/QA/Judge及真实在飞，成功保留，仅missing续，不放宽解析。原四Flash仍封存。完成核81唯一题与新旧指纹合并、同题质量变化、Token/工具/回看图/时延，普通模型超时计错、服务异常null。简短计划为expanded/PLAN.md。
+
 ## 2026-11-29｜云端四组首16复测完成，同题得分与证据已核
 
 四组固定同16题、同Flash冻结相册、128K、100模型/600工具预算、各2QA；统一豆包native_v2/温0max2048/关思考Judge2。全部64题均有答卷及有效分，无无答卷项。上周代码/本周原30c：豆包2.1 Lite为14/16=87.5%和12/16=75%；Qwen3.7 Plus为10/16=62.5%和14/16=87.5%。从上周换到本周原代码，豆包12题同分、1改善3退化；Plus12同分、4改善0退化。方向相反，当前16题不支持本周代码普遍退化，也不能认定代码等效；这次只完成首16验收，历史全1013约75%尚不能据此视为复现。
