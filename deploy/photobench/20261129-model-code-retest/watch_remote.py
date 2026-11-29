@@ -13,7 +13,16 @@ B = "/home/realmagic/xy/benchmarks/atm-bench/experiments/model-code-retest-20261
 def main():
     p = argparse.ArgumentParser()
     p.add_argument(
-        "kind", choices=["cloud", "cloud-recovery", "strata", "local", "expanded-cloud", "expanded-local"]
+        "kind",
+        choices=[
+            "cloud",
+            "cloud-recovery",
+            "strata",
+            "local",
+            "expanded-cloud",
+            "expanded-local",
+            "planner-fixed",
+        ],
     )
     p.add_argument("output", type=Path)
     p.add_argument("--hours", type=int, default=24)
@@ -23,7 +32,14 @@ def main():
     deadline = time.time() + a.hours * 3600
     while time.time() < deadline:
         command = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
-        if a.kind.startswith("expanded-"):
+        if a.kind == "planner-fixed":
+            command += [
+                "192.168.0.100",
+                "/home/realmagic/xy/releases/psh-b2030e1-100-20261117/.venv/bin/python "
+                "/home/realmagic/xy/benchmarks/atm-bench/experiments/planner-contract-retest-20261129/"
+                "planner_fix_retest.py status",
+            ]
+        elif a.kind.startswith("expanded-"):
             kind = a.kind.removeprefix("expanded-")
             command += [
                 "192.168.0.100",
