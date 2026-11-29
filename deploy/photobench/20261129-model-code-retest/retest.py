@@ -71,7 +71,7 @@ def active(data):
         ).fetchone()[0]
 
 
-def prepare():
+def prepare(frozen_snapshot=None):
     assert not (ROOT / "intent.json").exists(), "Inspect existing preparation; never replay"
     assert (B / "flash-sealed-20261129/receipt.json").exists()
     assert shutil.disk_usage(ROOT).free > 10 * 1024**3
@@ -87,10 +87,14 @@ def prepare():
     rows = {r["qa_id"]: r for r in snapshot["rows"]}
     snapshot = copy.deepcopy(snapshot)
     snapshot["rows"] = [rows[q] for q in ids]
+    if frozen_snapshot is not None:
+        snapshot = copy.deepcopy(frozen_snapshot)
+        ids = [row["qa_id"] for row in snapshot["rows"]]
     assert len(ids) == len(set(ids)) == 16
     from photobench.domain.datasets.qa_taxonomy import qa_fingerprint
 
     snapshot["definition_sha256"] = qa_fingerprint(snapshot["rows"])
+    snapshot["count"] = len(ids)
     save(ROOT / "snapshot16.json", snapshot)
     plan = {
         "at": time.time(),
