@@ -1,5 +1,19 @@
 # T006 主线集成与跨相册媒体共享
 
+## 2026-11-30 04:03｜三代码×两模型同81全部完成并合并核验
+
+aeaf0df6回调完成，six×81=486有效分齐，先前64成功state/receipt逐SHA保留，本次新增422答卷。服务器matrix81-acceptance.json已核每题定义SHA、evaluation_turn/answer_fingerprint、292/294/334源码冻结SHA和共享Judge协议；新增380Judge真实HTTP请求SHA/响应ID唯一/usage全核，均200关思考温0max2048。没有发模型审计，Agent成本全量原包尚未本次验收。
+
+原始成绩：上周豆包52/81=64.20%、Plus44/81=54.32%；本周原基线豆包46/81=56.79%、Plus49/81=60.49%；修复前bc豆包14/81=17.28%、Plus24/81=29.63%。上周到原基线豆包61同7升13降、Plus60同13升8降。bc规划阻断56/37题。上周Plus2题记录ModelServiceError，其余五组0；无该服务错共同79题上周44分、原49中47分、bc24中23分。原始得分保留，服务影响另列，不当修正最终能力分。
+
+重要更正：六组真实记录窗口全部16384，配置131072未全链生效；旧首16报告128K表述已更正。不能拿本轮作为128K已验对照，须后续按客户端取值排查。两313K异常排除、诊断81不与历史1013约75%直接比。未重跑、重评分、重启或自动1013。
+
+简短报告audit/model-code-retest-20261129/RESULTS-expanded81.md，摘要expanded/cloud/matrix81-summary.json，callback-aeaf0df6-reconciled已存。新规划修复712ce实验另在跑：豆包first16 12分+remaining65 32分=44/81原始54.32%（仅终态汇总读数，新组逐题验收待其独立回调）；Plus余65已启动，原wake bd0edbe2保持。home当前3.51GiB，仍高于阶段门槛2GiB。119本地追加40及恢复观察04911cb6独立保持，保护封存Flash。
+
+## 2026-11-30｜旧本地扩测f288回调已核对，恢复评分完成
+
+f288b665失败来自已知旧扩测controller的Inspect local child failure，关联云旧答评分父目录缺失；不是本地新故障。现场pair-recovery1/progress仍running，新观察04911cb6有效，本地40题worker46282 Ssl继续，无重派或重启。评分恢复53121已正常结束：追加40云旧答33有效分、归一分合12（有效均分36.36%），另7无答卷尚须核普通timeout等具体来源，未直接补0；这不是本地40题成绩，也不能当56最终对比。原failure保留，后续使用pair-recovery1真实阶段而非旧controller状态。已存callback-f288b665-reconciled.json。
+
 ## 2026-11-30 02:57｜本地首16验收与追加40评分恢复
 
 535997c3回调已只读核完成，不重跑首16。服务器local-q3-cloudflash-retest-20261129/paired-first16-acceptance.json新存验收：16唯一UUID/定义SHA、原云答案SHA、当前292源码SHA与相册0导入0embedding回执一致；两组有效分逐evaluation_turn/answer_fingerprint核对。本地16有效9分、云15有效11分加1普通timeout计错，固定16原始QS56.25%/68.75%；12同分、本地1升3降。5题记录本地ModelServiceError（4端点连接超时、1结构输出502），其中1题仍得1分；无该错误的11题两边均8分，此为诊断子集，不能当修正最终模型分。
