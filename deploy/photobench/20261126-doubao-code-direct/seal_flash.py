@@ -117,7 +117,10 @@ def main():
         "new_qa": 0,
         "new_judge": 0,
         "products_restarted": 0,
-        "notes": "State manifests frozen; original evidence retained. Unsettled DB rows are not accepted answers. No cancellation or retry.",
+        "notes": (
+            "State manifests frozen; original evidence retained. "
+            "Unsettled DB rows are not accepted answers. No cancellation or retry."
+        ),
     }
     receipt.write_text(json.dumps(result, ensure_ascii=False, indent=2))
     print(json.dumps(result, ensure_ascii=False))
