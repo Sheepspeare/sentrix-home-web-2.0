@@ -490,6 +490,55 @@ def test_a_clean_declaration_costs_exactly_one_call():
     assert len(model.calls) == 1
 
 
+@pytest.mark.parametrize(
+    "dimension,role,allowed", [("event", "event", "anchor"), ("source", "document", "asset")]
+)
+def test_role_mismatch_feedback_names_requirement_and_allowed_role(dimension, role, allowed):
+    raw = json.loads(declaration("photo_set"))
+    condition = {
+        "dimension": dimension,
+        "role": role,
+        "value": "婚礼",
+        "required": True,
+        "anchor": "",
+        "relation": "is",
+        "source_text": "婚礼",
+    }
+    raw["declaration"]["requirements"][0]["conditions"] = [condition]
+    invalid = json.dumps(raw)
+    condition["role"] = allowed
+    valid = json.dumps(raw)
+    model = ScriptedPlannerModel([invalid, valid])
+    result = GoalPlanner(model).declare("婚礼的照片", scope_id=SCOPE)
+    assert result.ok and len(model.calls) == 2
+    feedback = model.calls[1][-1].content
+    assert "req_1.conditions" in feedback
+    assert "invalid_condition_role" in feedback and f"'{allowed}'" in feedback
+    assert result.requirements[0].conditions[0].source_text == "婚礼"
+    assert result.model_calls[0]["validation_details"]
+
+
+def test_source_quote_retry_preserves_condition_instead_of_dropping_it():
+    raw = json.loads(declaration("photo_set"))
+    condition = {
+        "dimension": "event",
+        "role": "anchor",
+        "value": "婚礼",
+        "required": True,
+        "anchor": "",
+        "relation": "is",
+        "source_text": "wedding",
+    }
+    raw["declaration"]["requirements"][0]["conditions"] = [condition]
+    invalid = json.dumps(raw)
+    condition["source_text"] = "婚礼"
+    model = ScriptedPlannerModel([invalid, json.dumps(raw)])
+    result = GoalPlanner(model).declare("婚礼的照片", scope_id=SCOPE)
+    assert result.ok and len(model.calls) == 2
+    assert "逐字摘取" in model.calls[1][-1].content
+    assert result.requirements[0].conditions[0].value == "婚礼"
+
+
 def test_a_model_error_becomes_planner_call_error():
     """``planner_call_error`` 只在模型调用**抛异常**时出现——1.0 ``goal_planner.py:135``。"""
     model = ScriptedPlannerModel([RuntimeError("connection refused")])

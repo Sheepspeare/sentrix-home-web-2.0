@@ -48,8 +48,19 @@ class QueryCondition:
         return result
 
 
-def condition_schema() -> dict[str, Any]:
-    return {
+def condition_role_guide() -> str:
+    """同一份角色表同时约束解析器、规划提示及结构定义。"""
+    pairs = "\n".join(f"- {dimension}: {' / '.join(roles)}" for dimension, roles in ROLES.items())
+    return (
+        "conditions 的 dimension 与 role 必须按下表配对，不能跨行组合：\n"
+        + pairs
+        + "\n例如活动本身用 event/anchor，活动发生时间用 time/event；"
+        "邮件或文档来源用 source/asset，邮件发送时间用 time/document。"
+    )
+
+
+def condition_schema(*, paired_roles: bool = False) -> dict[str, Any]:
+    schema: dict[str, Any] = {
         "type": "array",
         "items": {
             "type": "object",
@@ -72,6 +83,22 @@ def condition_schema() -> dict[str, Any]:
             "additionalProperties": False,
         },
     }
+    if paired_roles:
+        item = schema["items"]
+        schema["items"] = {
+            "anyOf": [
+                {
+                    **item,
+                    "properties": {
+                        **item["properties"],
+                        "dimension": {"type": "string", "enum": [dimension]},
+                        "role": {"type": "string", "enum": list(roles)},
+                    },
+                }
+                for dimension, roles in ROLES.items()
+            ]
+        }
+    return schema
 
 
 def parse_conditions(raw: Any) -> tuple[QueryCondition, ...]:

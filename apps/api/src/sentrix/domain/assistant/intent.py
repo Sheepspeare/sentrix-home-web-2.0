@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from sentrix.domain.assistant.evidence_ledger import (
@@ -40,7 +40,12 @@ from sentrix.domain.assistant.evidence_ledger import (
     RequirementValueType,
 )
 from sentrix.domain.assistant.reference_time import retrospective_reference_day
-from sentrix.domain.retrieval.query_conditions import condition_schema, parse_conditions, scope_projection
+from sentrix.domain.retrieval.query_conditions import (
+    condition_role_guide,
+    condition_schema,
+    parse_conditions,
+    scope_projection,
+)
 
 # **一处对 1.0 与对 2.0 自己的双重偏离（2026-10-10 回退）。**
 #
@@ -245,7 +250,7 @@ def build_prompt(*, has_source_text: bool = False) -> str:
     )
     from sentrix.domain.assistant.tools import planner_query_capabilities
 
-    return prompt + "\n\n" + planner_query_capabilities()
+    return prompt + "\n\n" + condition_role_guide() + "\n\n" + planner_query_capabilities()
 
 
 def planner_response_format(*, has_source_text: bool = False) -> dict[str, Any]:
@@ -269,7 +274,7 @@ def planner_response_format(*, has_source_text: bool = False) -> dict[str, Any]:
             "description": string,
             "predicate": string,
             "value_type": {"type": "string", "enum": [item.value for item in RequirementValueType]},
-            "conditions": condition_schema(),
+            "conditions": condition_schema(paired_roles=True),
             "required": {"type": "boolean"},
         },
         "required": [
@@ -329,9 +334,13 @@ def history_prompt_suffix(history: str) -> str:
     return "\n\n历史对话背景：\n" + history if history else ""
 
 
-def correction_hint(reason: str) -> str:
+def correction_hint(reason: str, *, validation_details: Sequence[str] = ()) -> str:
     """把上一轮的失败原因翻译成给模型的修正指令（重规划用）。1.0 ``_correction_hint``。"""
     by_reason = {
+        "condition_source_not_in_question": (
+            "conditions 中的 source_text 必须逐字摘取用户问题中的连续原文，不能改写或翻译。"
+            "保留原条件的含义、角色、动作和否定，只修正引用文字。"
+        ),
         "scope_mismatch": "不要输出 scope_id 字段。相册范围由系统注入，你填任何值都是错的。",
         "invalid_planner_action": (
             '输出的 JSON 结构必须是 {"action":"declare","declaration":{"goal":"...","requirements":'
@@ -350,12 +359,18 @@ def correction_hint(reason: str) -> str:
             "任何字段都不能保留 <...> 占位符或写“未知”。"
         ),
     }
+    detail = "\n具体校验错误：\n" + "\n".join(validation_details) if validation_details else ""
+    roles = "\n" + condition_role_guide() if reason == "invalid_requirement" else ""
     return (
-        "你上一次的输出无法被解析（原因：{reason}）。{hint} "
-        "另外：只输出一个 JSON 对象，不要解释、不要 Markdown 代码块围栏（```）；"
-        "尖括号 <...> 是占位符，必须替换成这道题的实际内容，不要把占位符原样写出来。"
-        "请重新输出修正后的 JSON。"
-    ).format(reason=reason, hint=by_reason.get(reason, ""))
+        (
+            "你上一次的输出无法被解析（原因：{reason}）。{hint} "
+            "另外：只输出一个 JSON 对象，不要解释、不要 Markdown 代码块围栏（```）；"
+            "尖括号 <...> 是占位符，必须替换成这道题的实际内容，不要把占位符原样写出来。"
+            "请重新输出修正后的 JSON。"
+        ).format(reason=reason, hint=by_reason.get(reason, ""))
+        + detail
+        + roles
+    )
 
 
 def parse_json(raw: str) -> dict[str, Any]:
@@ -500,7 +515,7 @@ def normalize_payload(payload: Mapping[str, Any], *, scope_id: str, default_goal
 
 
 def parse_declaration(
-    raw: str, *, scope_id: str, question: str
+    raw: str, *, scope_id: str, question: str, validation_details: list[str] | None = None
 ) -> tuple[tuple[EvidenceRequirement, ...] | None, str]:
     """解析并校验一次规划输出，返回 ``(需求, 失败原因)``。1.0 ``_parse_declaration``。
 
@@ -567,9 +582,15 @@ def parse_declaration(
 
         try:
             conditions = parse_conditions(item.get("conditions", []))
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as error:
+            if validation_details is not None:
+                validation_details.append(f"requirement {item.get('id', '')}.conditions: {error}")
             return None, "invalid_requirement"
         if any(condition.source_text and condition.source_text not in question for condition in conditions):
+            if validation_details is not None:
+                validation_details.append(
+                    f"requirement {item.get('id', '')}.conditions.source_text: 引用不在用户问题原文中"
+                )
             return None, "condition_source_not_in_question"
         if conditions:
             scope = list(scope_projection(conditions))

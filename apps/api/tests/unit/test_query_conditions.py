@@ -73,6 +73,40 @@ def test_relation_role_is_validated_against_dimension():
         parse_conditions([{"dimension": "place", "value": "我", "role": "photographer"}])
 
 
+@pytest.mark.parametrize(
+    "dimension,role,allowed",
+    [
+        ("event", "anchor", True),
+        ("event", "event", False),
+        ("time", "event", True),
+        ("source", "asset", True),
+        ("source", "document", False),
+        ("place", "photographer", False),
+    ],
+)
+def test_planner_schema_constrains_dimension_role_pairs(dimension, role, allowed):
+    fields = planner_response_format()["json_schema"]["schema"]["properties"]["declaration"]["properties"][
+        "requirements"
+    ]["items"]["properties"]["conditions"]["items"]["anyOf"]
+    matches = [
+        s
+        for s in fields
+        if dimension in s["properties"]["dimension"]["enum"] and role in s["properties"]["role"]["enum"]
+    ]
+    assert bool(matches) == allowed
+    assert all(s["additionalProperties"] is False and "source_text" in s["required"] for s in fields)
+
+
+def test_planning_prompt_explains_role_pairs_from_shared_registry():
+    from sentrix.domain.assistant.intent import build_prompt
+    from sentrix.domain.retrieval.query_conditions import ROLES
+
+    prompt = build_prompt()
+    for dimension, roles in ROLES.items():
+        assert f"- {dimension}: {' / '.join(roles)}" in prompt
+    assert "event/anchor" in prompt and "time/event" in prompt
+
+
 def test_planner_keeps_role_and_relation_without_turning_photographer_into_a_face_filter():
     conditions = [QueryCondition("person", "妈妈", "photographer", anchor="我", relation="母亲")]
     raw = {

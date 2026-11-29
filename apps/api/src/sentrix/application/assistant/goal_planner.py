@@ -208,7 +208,10 @@ class GoalPlanner:
                 debug_calls.append(debug_call)
 
             last_raw = reply.content
-            requirements, reason = parse_declaration(last_raw or "", scope_id=scope_id, question=question)
+            validation_details: list[str] = []
+            requirements, reason = parse_declaration(
+                last_raw or "", scope_id=scope_id, question=question, validation_details=validation_details
+            )
             if requirements is not None:
                 return PlannerResult(
                     requirements=requirements,
@@ -217,13 +220,15 @@ class GoalPlanner:
                     debug_calls=tuple(debug_calls),
                 )
             call["output_format_error"] = reason
+            if validation_details:
+                call["validation_details"] = validation_details
             last_reason = reason
             if attempt + 1 >= self.max_attempts:
                 break
             messages = [
                 *base,
                 ChatMessage(ChatRole.ASSISTANT, str(last_raw or "")),
-                ChatMessage(ChatRole.USER, correction_hint(reason)),
+                ChatMessage(ChatRole.USER, correction_hint(reason, validation_details=validation_details)),
             ]
         return PlannerResult(
             fallback_reason=last_reason,
