@@ -12,15 +12,25 @@ B = "/home/realmagic/xy/benchmarks/atm-bench/experiments/model-code-retest-20261
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("kind", choices=["cloud", "cloud-recovery", "strata", "local"])
+    p.add_argument(
+        "kind", choices=["cloud", "cloud-recovery", "strata", "local", "expanded-cloud", "expanded-local"]
+    )
     p.add_argument("output", type=Path)
+    p.add_argument("--hours", type=int, default=24)
     a = p.parse_args()
     a.output.mkdir(parents=True, exist_ok=True)
     failures = 0
-    deadline = time.time() + 24 * 3600
+    deadline = time.time() + a.hours * 3600
     while time.time() < deadline:
         command = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
-        if a.kind in {"cloud", "cloud-recovery", "local"}:
+        if a.kind.startswith("expanded-"):
+            kind = a.kind.removeprefix("expanded-")
+            command += [
+                "192.168.0.100",
+                "/home/realmagic/xy/releases/psh-b2030e1-100-20261117/.venv/bin/python "
+                f"/var/tmp/sentrix-model-code-retest-expanded-20261129/expand.py status {kind}",
+            ]
+        elif a.kind in {"cloud", "cloud-recovery", "local"}:
             script = {"cloud": "controller", "cloud-recovery": "resume_cloud", "local": "local_q3"}[a.kind]
             command += [
                 "192.168.0.100",
