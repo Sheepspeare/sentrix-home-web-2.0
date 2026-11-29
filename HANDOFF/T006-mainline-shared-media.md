@@ -1,5 +1,32 @@
 # T006 主线集成与跨相册媒体共享
 
+## 2026-11-29｜改进版豆包低分规划阻断核查
+
+
+2026-11-29；冻结业务bc73615327e62f5dcd60ae018a61aae883759ad8。只读已存结果、评分、168份HTTP原包，用实际部署校验器离线重放；新增模型请求0。
+
+81题归一化得分合14分，主分14/81=17.2839506%。56题终止原因为planner_blocked，三次规划都未通过，共168次，HTTP均200且JSON全部合法。这56题评分合1分；其余25题合13分（52%）。不能用其余25题均分推算修复后全81题成绩。
+
+167次invalid_requirement全部来自conditions校验的类型与角色搭配错误，并非缺predicate或JSON损坏：
+
+| 首个被拒条件 | 请求次数 | 实际允许角色 |
+|---|---:|---|
+| dimension=event, role=event | 156 | anchor |
+| dimension=event, role=mentioned | 2 | anchor |
+| dimension=event, role=venue | 6 | anchor |
+| dimension=source, role=document | 3 | asset |
+
+另1次condition_source_not_in_question：条件source_text未逐字保留用户问题的连续原文。上表按每份规划响应首个失败条件统计，不代表响应内仅一个错误；次数不是题数。
+
+实际部署condition_schema给dimension和role分别列枚举，role为所有类型的并集，没有表达类型与角色的配对约束；parse_conditions另按ROLES检查配对。规划提示词未完整列出这些配对，event只接受anchor未明确说明。异常在parse_declaration被合并为invalid_requirement，重试反馈仅要求字段齐全、合法value_type、布尔required、conditions数组，未返回实际invalid_condition_role及允许角色。56题各三次失败，记录支持该反馈未能帮助恢复。
+
+结论：本次低分大部分由规划输出与校验规则衔接问题拖低，56/81题（69.14%）在检索答题前即被阻断。该成绩代表冻结bc版与豆包的整条链路实测，不能直接解读为豆包检索答题能力只有17.28%，也不能据此判断改进思路无效。其余25题仍只有13分，修复后效果须另验。本轮未修改活动业务、重答或重评。
+
+服务器完整诊断：/var/tmp/sentrix-model-code-retest-expanded-20261129/this-week-improved/doubao/planner-diagnosis.json
+离线helper提交6cbd1bf7；本机/服务器SHA256 fe7d4d6ec82c5019cc171d308bc65a6450eb9f60ecf847e31efe360643deafd9。
+实际intent.py SHA256 f1569f19a6d4bd2affeccbe0cc6647e891c605672f84ad1ddf348f2084a0f5a8。完整题目、答案、轨迹及原包均留100，本机仅本摘要。
+
+
 ## 2026-11-29 22:42｜扩测进度与改进版豆包规划校验阻断
 
 云豆包上周55/81（新增39、16旧分），本周原48/81（新增32、16旧分）仍答题；改进bc已81答/81有效分=14/81=17.28395%。三Plus扩测仍排队，旧上周/原各16答分保留，改进Plus尚0，不报启动。改进版56/81题终态planner_blocked，逐模型记录为168次planner HTTP200/complete，167次output_format_error=invalid_requirement、1次condition_source_not_in_question；属规划输出被当前业务校验拒绝，不能归为账户故障或据此声称质量改进。执行completed与答题正确不同，原结果/源码冻结，本次只读取证，不擅自改业务或重答。两旧组还有大量本地PromptTooLongError，与实际HTTP分开。
