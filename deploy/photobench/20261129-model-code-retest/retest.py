@@ -75,7 +75,11 @@ def prepare():
     baseline = json.loads((B / "representative83-priority-20261127/intent.json").read_text())
     old = baseline["groups"][0]
     snapshot = json.loads(Path(old["previous_states"][0]["path"]).read_text())["qa_snapshot"]
-    ids = baseline["representative_ids"][:16]
+    excluded = {
+        "atm-230bf920-cc9f-46c9-a77a-f0ce976e5bb7",
+        "atm-8f1df1d0-aae9-447d-a18d-b12ad401d7d5",
+    }
+    ids = [q for q in baseline["representative_ids"] if q not in excluded][:16]
     rows = {r["qa_id"]: r for r in snapshot["rows"]}
     snapshot = copy.deepcopy(snapshot)
     snapshot["rows"] = [rows[q] for q in ids]
@@ -99,6 +103,7 @@ def prepare():
         "code_groups": {},
         "cloud_flash_reuse_only": True,
         "automatic_expand83": False,
+        "excluded_known_over128k_ids": sorted(excluded),
     }
     for name, (reference, port, release) in CODES.items():
         with socket.socket() as s:
