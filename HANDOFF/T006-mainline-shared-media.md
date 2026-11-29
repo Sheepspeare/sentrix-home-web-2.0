@@ -1,5 +1,17 @@
 # T006 主线集成与跨相册媒体共享
 
+## 2026-11-30 04:07｜规划修复两模型81终态验收，Plus小时额度阻塞
+
+bd0edbe2回调completed，实际两组各81答评原始记录齐。服务器paired81-acceptance.json合新16+65核唯一UUID/定义SHA、evaluation_turn/answer_fingerprint、297部署源码SHA及相册0导入0embedding回执；四阶段Judge真实原包与汇总usage一致。所有已存QA原包请求SHA/响应ID唯一/关思考及新组temp0top_p1验证通过。完整答案/轨迹/raw及计算只100，本机仅paired81-summary与RESULTS.md。
+
+豆包14/81→44/81（17.28%→54.32%），31改善49同1退化；规划阻断56→1，残余1题是source_text连续三次非题目原文，配对invalid_requirement0，未放宽条件。仍低于上周代码52/81；修复包含采样默认→temp0top_p1差异，不能全部严格归因代码。实际记录窗口新旧仍16384，131072配置全链覆盖问题未解决。
+
+Plus本轮原始17/81，49题真实QA HTTP429，完整错误throttling/hour allocated quota exceeded（小时额度耗尽），不能当修复后最终能力分。正常无此错误共同32题修复前9分、后16分；其余49题在plus-service-review.json accepted_score=null，原始答案分保留，含1题原始得1分也标待核。未启动重跑/新Judge，不盲刷额度。全量配对含服务影响9升56同16降只作运行记录，不对外当模型退化。
+
+豆包QA570→1441 HTTP全200、usage齐，3056179→8567067Token（+180.32%）；实际含图请求72→360，仅含图模型请求，不等于回看工具或题目覆盖。唯一工具trace397→1459尚未区分派发拒绝，不能直接称工具派发量。旧56题阻断少执行，故本轮恢复质量不证明降本；wall_clock_ms均值不是已独立验的入队交付时延。健康max_tokens1探测独立统计，空闲产品后台继续探测，计数为核验时点快照，不能当冻结QA成本。QA真实49×429与探测429严格区分。
+
+短报告audit/model-code-retest-20261129/planner-fix/RESULTS.md，callback-bd0edbe2-reconciled已存。没有重启、放宽JSON、重跑已成功或扩1013；原Flash封存、119及本地40/wake04911cb6保持。后续优先修实际上下文解析、服务恢复后按49清单定向处理，保既有成功；未新启动业务任务。
+
 ## 2026-11-30 04:03｜三代码×两模型同81全部完成并合并核验
 
 aeaf0df6回调完成，six×81=486有效分齐，先前64成功state/receipt逐SHA保留，本次新增422答卷。服务器matrix81-acceptance.json已核每题定义SHA、evaluation_turn/answer_fingerprint、292/294/334源码冻结SHA和共享Judge协议；新增380Judge真实HTTP请求SHA/响应ID唯一/usage全核，均200关思考温0max2048。没有发模型审计，Agent成本全量原包尚未本次验收。
