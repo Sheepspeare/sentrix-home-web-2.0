@@ -1,5 +1,24 @@
 # T006 主线集成与跨相册媒体共享
 
+## 2026-11-29｜Flash与豆包同题规划对照已确认接口缺陷
+
+
+对照81题的已存Flash规划轨迹和本次豆包197份规划HTTP；两产品8303/8313实际加载同一release-bc736153路径，intent/query_conditions/goal_planner/chat_client四文件与扩测冻结SHA一致。81题首轮系统提示逐字相同。本次豆包197请求的response_format均与冻结代码生成结果相同。
+
+Flash81题均获得有效规划，共82个已有规划输出；离线重放81次通过、1次condition_source_not_in_question，重试后通过，0次invalid_requirement。豆包被阻断的56题，Flash同题56题全部有通过的规划。Flash事件条件共82次使用event/anchor；豆包会输出event/event等组合。豆包197份输出内共289个非法配对仍分别属于请求schema的dimension和role枚举，说明请求schema缺少配对限制。
+
+确定性离线例子：保留同一需求其他字段，条件dimension=event/role=event时返回invalid_requirement；只把role改anchor即通过。没有模型调用，也没有把修改后的规划或分数写回实验。该结果证明接口定义与后端校验不一致，可稳定复现。
+
+抽查3份已存Flash规划HTTP：系统提示和完整response_format均与同题豆包一致（其中2份HTTP200、1份旧HTTP400，仅用来核请求定义，不能称3份全成功）。网关cloud_gateway.py保留response_format，仅移除chat_template_kwargs并转换thinking参数；未发现对豆包另走一套规划校验。
+
+还存在采样设置差异：上述Flash请求temperature=0，豆包全部197规划请求未显式传temperature/top_p，max_tokens=2048且finish_reason均stop。豆包最终使用供应商默认采样值，当前未核该默认值，不能称两模型采样完全一致；也不能据此量化温度对56题阻断的贡献。
+
+结论：存在规划接口代码缺陷，具体为schema未约束类型角色配对、提示未说明完整配对、重试吞掉具体校验错误。Flash本批输出稳定符合后端配对，掩盖了缺陷；豆包输出习惯暴露了缺陷。无需新增QA即可证实代码问题，但修复后质量需同题验证。修复应统一schema/提示/解析规则，回传具体字段与允许角色，并明确统一采样参数；不应笼统放宽校验或删除题设条件。本轮仅离线诊断，活动业务未修改，未重答/重评。
+
+服务器完整对照：同目录planner-contract-comparison.json、planner-wire-sample.json。
+helper提交9f741061，SHA256 82ee40041c7ccb2e9ccaacc3105608b19751fae66bd59274f849f7472c4284cb；Ruff/compile通过，本机提交后同步SHA一致。
+
+
 ## 2026-11-29｜改进版豆包低分规划阻断核查
 
 
