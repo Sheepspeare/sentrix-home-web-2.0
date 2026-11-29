@@ -22,6 +22,56 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
+def wire_sample():
+    """Check saved Flash wire payloads without rescanning completed trace work."""
+    folder = ROOT / "this-week-improved/doubao"
+    target = folder / "planner-wire-sample.json"
+    assert not target.exists()
+    report = read(folder / "planner-contract-comparison.json")
+    expected = {
+        call["messages"][1]["content"]: call for row in report["details"] for call in row["doubao_calls"][:1]
+    }
+    samples = []
+    raw_folder = B / "flash-condition-fusion-20261126/direct-cloud16/qa/http/raw"
+    for path in sorted(raw_folder.glob("*.json.gz")):
+        with gzip.open(path, "rt") as stream:
+            raw = json.load(stream)
+        body = raw["request"]
+        if body.get("response_format", {}).get("json_schema", {}).get("name") != "planner_declaration":
+            continue
+        matches = [
+            m["content"]
+            for m in body["messages"]
+            if m.get("role") == "user" and isinstance(m.get("content"), str) and m["content"] in expected
+        ]
+        if not matches:
+            continue
+        prior = expected[matches[0]]
+        samples.append(
+            {
+                "raw": str(path),
+                "response_id": (raw.get("response") or {}).get("id"),
+                "http_status": raw["metadata"].get("http_status"),
+                "system_exact": digest(body["messages"][0]) == prior["system_sha"],
+                "schema_exact": digest(body["response_format"]) == prior["schema_sha"],
+                "enable_thinking": body.get("enable_thinking"),
+                "temperature": body.get("temperature"),
+                "doubao_thinking": read_raw_thinking(prior["raw"]),
+            }
+        )
+        if len(samples) == 3:
+            break
+    assert len(samples) == 3
+    target.write_text(json.dumps(samples, ensure_ascii=False, indent=2))
+    print(json.dumps({"new_model_requests": 0, "flash_saved_wire_samples": samples}, ensure_ascii=False))
+
+
+def read_raw_thinking(path):
+    with gzip.open(path, "rt") as stream:
+        request = json.load(stream)["request"]
+    return {"thinking": request.get("thinking"), "temperature": request.get("temperature")}
+
+
 def main():
     sys.path.insert(0, str(SOURCE))
     sys.path.insert(0, str(B / "planner-account8-retry-20261127"))
@@ -211,4 +261,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--wire-sample" in sys.argv:
+        wire_sample()
+    else:
+        main()
