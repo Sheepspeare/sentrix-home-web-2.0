@@ -1,5 +1,20 @@
 # T006 主线集成与跨相册媒体共享
 
+## 2026-11-29｜Strata三项预检通过，首16配对复测已启动
+
+119 Strata PID963806保持，真实入口192.168.1.119:8081，131072上下文/单槽。文本与原生工具调用通过；本轮实际发送224×224左右红蓝色卡，正确返回左右颜色，HTTP200、90Token、2.89秒，关思考。完整请求/响应只留100/model-code-retest-20261129/local-vision-probe；权重头确认为Qwen3.8-Flash-Next GSQ-RCO、qwen4exp，GGUF v3/IQ3_XXS两分片，不能据文件名断言与云端权重相同。原WeMM/embedding保留。aa6f03ae回调已核，本地基础预检完成不等于QA完成。
+
+云端上周豆包首启在派题前因旧版未提供reasoning_max_steps诊断字段被拦截，QA0；100模型/600工具实际正确。55c987f4修实验配置接线，原失败记录保留，未改Agent业务。恢复控制器PID3189129，last-week/doubao-recovery1新run code-model-last-week-doubao-1795945361，各2QA；本周原30c的豆包原run code-model-this-week-original-doubao-1795944932未重启。豆包两组答题评分结束后才启动Plus两组；不重放原prepare/controller。新只读wake49da7cf8-c159-4479-808f-6aedb16d3df2，audit/model-code-retest-20261129/cloud-recovery1；旧37fb可能对原控制器失败通知，不能误认恢复答题失败。
+
+本地配对根100/local-q3-cloudflash-retest-20261129，37a0d251源码本机验证提交push后逐SHA同步。上周代码独立8312、相同Flash冻结相册、128K/100600、1QA；单次HTTP和聊天等待1800秒、题级3660秒。controller3196403/QA3197537，run code-model-last-week-strata-1795945628；已核diagnostics真实119端点/模型/1worker/预算，首条模型HTTP200有usage。冻结相册副本及既有向量索引准备通过，0新import/embedding，媒体共享；home约10–11GiB。
+
+题单从representative83-missing-qa-20261127-v7/large的59题明确128K版本按冻结原顺序选16，仅排原调用明确接口故障，普通预算/上下文/墙钟失败保留，选题不读得分。selection.json保存定义SHA、原答案SHA、原run、配置、排除证据及与云豆包/Plus首16交集；两首16不能默认相同。旧Flash答案单独保存cloud-flash-selected.json，不发Flash。豆包同native_v2/温0max2048/noGT图片元数据/Judge2复评已完成15份有效答卷，另1份执行超时按用户口径计错；新本地答案同Judge2后才做逐题质量配对，原Flash分保留。目前不发布模型优劣结论。
+
+QA参数抽查：原上周云Flash传输层与本轮传输层均不强写temperature，当前新QA原请求未显式该字段，不得声称QA温度0。Strata安装源码server_parts/http_api.py对qwen4exp关思考默认0.7/top_p0.8/top_k20/presence_penalty1.5，云端默认待核；只作部署整体对比，不能纯归量化。Judge原协议明确温0另计。
+
+本地完成/异常wake535997c3-4558-4e1a-8047-53e911bd1dd6，audit/model-code-retest-20261129/local。已有controller-launch/intent/prepared禁止重放；回调核worker/score-cloud/failure及实际进程，成功保留、仅续缺阶段。所有完整轨迹、答卷、原包与统计只100；本机仅短状态。四旧Flash全量仍封存，16后验收，不自动83/全量。
+
+
 ## 2026-11-28｜27补跑余2再次受账户故障影响
 
 2fa1d928终态已核：missing2-recovery1两份答案均含Access denied/overdue-payment账户错误，两个Judge均HTTP400 Arrearage、分数null。execution_status completed只表示采集到输出，不作为正常成功。18有效11.3333333分与7正常墙钟超时保留，余2仍属服务异常待恢复，不计模型错、不发布27 accepted overrides。完整证据服务器保留；本次未重发QA/Judge。账户恢复后仅定向续2，先核旧turn/新attempt避免重复，与四全量暂停现场一起恢复；不继续盲试。

@@ -1,6 +1,6 @@
 # Sentrix 与 PhotoBench 开发约定
 
-- 11/29 云端Flash额度耗尽后按用户封存四组：四QA仍SIGSTOP，答卷/原分/原包保留，各16条未收尾单列。豆包与Plus小请求均成功；开始两代码×两模型同16复测准备，统一Flash冻结相册/128K100600/2QA及同豆包Judge2，16后验收不自动全量。.119 IQ3_XXS模型已确认安装，原Strata已停，本次基础预检启动中、本地QA尚未发。有效wake云37fb840a、Strata aa6f03ae，见T006与deploy/photobench/20261129-model-code-retest/README.md。
+- 11/29 Flash四全量已封存，保持SIGSTOP/原证据，各16条未收尾单列。豆包两代码首16各2QA已启动，上周首启配置拦截QA0已独立恢复，不重发本周在飞；Plus待豆包验收后启动。119本地Strata文本/原生工具/真实读图预检均过，独立8312上周代码同128K相册100600/1QA首16已启动；旧云Flash同题答案另用豆包Judge2复评，不发Flash。现有效wake云49da7cf8、本地535997c3；aa6基础预检已核，见T006及复测README。
 
 
 - 11/27版本命名更正：上周豆包／最初Flash／30c双预算均已有Planner，非有无Planner消融；30c原基线与bc条件融合版分开，原有限1013结果复用。见T006置顶统一版本说明；本次不变更活动实验。
