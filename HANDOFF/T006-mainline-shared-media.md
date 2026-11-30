@@ -1,5 +1,14 @@
 # T006 主线集成与跨相册媒体共享
 
+## 2026-12-01｜本地Q3同56题答评验收完成
+
+578c6fb8 completed已核：新增4份评分、追加40题合18分，原36完整评分对象不变，原state/input/协议SHA保持；新4Judge HTTP200/6186Token/关思考温0max2048及请求SHA/响应ID唯一通过，QA0。原评分格式失败原包保留，未放宽JSON。
+
+同56题定义SHA/选定答案fingerprint核齐，原始本地27/56=48.2143%、云23/56=41.0714%，44同/本地8升4降。云48有答卷有效分、8execution_status=timeout无答卷计错；本地56均有Judge分，含终止timeout的保存答卷，按答案实际评分。记录ModelServiceError本地19题/云0；本地正式accepted_score=null的19题原分保留，37确定22分，固定56上下界39.2857%–73.2143%。共同无服务错误37题本地22/云17分，30同6升1降；诊断子集不能当无偏完整能力分，不能全归量化。
+
+本地QA2088HTTP（2069×200/18无状态/1×502）、已知77,846,293Token/19缺usage、150实际含图请求；健康探测8150/30,282Token单列，两验收时点快照不混QA。两侧Judge合94HTTP/113,511Token全200，含旧格式失败成本。完整paired56-acceptance.json只在100 /var/tmp/sentrix-model-code-retest-expanded-20261129/local-q3，本机local56-summary与RESULTS-local56.md及复测结论汇总.md。未声称已验原字节响应SHA或正式队列到交付时延。home1.8G/root3.3G可用，不迁删数据。Flash继续封存/119模型与其他实验保持，不新QA不自动1013。callback578c已reconciled，当前授权本地56收尾完成。
+
+
 ## 2026-12-01 04:49｜本地40答题结束，严格补4缺分
 
 04911cb6失败已确认并非观察器误报：本地40题真实qa-terminal completed_with_errors/count40，worker46282已退出；原Judge terminal needs_review，scored_this_invocation37。原包HTTP200含accuracy字符串true/core_match字符串true，违反布尔协议，不转类型猜分。原37记录中valid_result仅36，保留完整state/输入/失败原包。40终态20model_error/11answered_with_gap/7answered/2timeout，14题记录ModelServiceError；后续须与普通预算墙钟区分，不能全算模型错。
