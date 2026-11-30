@@ -1,5 +1,15 @@
 # T006 主线集成与跨相册媒体共享
 
+## 2026-12-01 04:49｜本地40答题结束，严格补4缺分
+
+04911cb6失败已确认并非观察器误报：本地40题真实qa-terminal completed_with_errors/count40，worker46282已退出；原Judge terminal needs_review，scored_this_invocation37。原包HTTP200含accuracy字符串true/core_match字符串true，违反布尔协议，不转类型猜分。原37记录中valid_result仅36，保留完整state/输入/失败原包。40终态20model_error/11answered_with_gap/7answered/2timeout，14题记录ModelServiceError；后续须与普通预算墙钟区分，不能全算模型错。
+
+新增recover_local_judge.py本机Ruff/compile过并提交push d1bd9cd9，局部部署新文件，SHA db06113b89950b267115699062dda08e297752597bdaae4ff601609a08b64502本机远端一致；未改活动retset/expand/API/119服务。新目录100 /var/tmp/sentrix-model-code-retest-expanded-20261129/local-q3/local-judge-recovery1复制原checkpoint，保存原输入/协议/state SHA与36完整有效分，score_saved原missing仅补4，QA0/原native_v2温0max2048关思考豆包Judge2，不放宽JSON。新PID2967356已Ssl，已launch禁止重放。
+
+主聊新wake578c6fb8-ce96-47d3-bb43-5449d687b4b3在launch前注册；只观察新recovery terminal/failure及实际PID，旧04911回调已reconciled，原pair-recovery1失败保留。所有完整数据仍100，本机短状态。现home约3.62GiB（新checkpoint另占约0.44GB），不删迁其他实验。
+
+完成接手：核36评分对象逐值不变，补4原包唯一请求SHA/responseID/usage，合原16+新40同56唯一题/定义SHA/答案fingerprint；云原16有效15合11分+1timeout、新40有效33合12分+7无答逐原因核对，服务异常 accepted null/普通墙钟计错。拆健康max_tokens1探测与真实QA，报告覆盖、质量上下界与共同无服务错误子集及Token视觉时延；不能把量化解释全部署差异。不动Flash封存/119模型/WeMM/其他任务、不自动1013。
+
 ## 2026-11-30 04:07｜规划修复两模型81终态验收，Plus小时额度阻塞
 
 bd0edbe2回调completed，实际两组各81答评原始记录齐。服务器paired81-acceptance.json合新16+65核唯一UUID/定义SHA、evaluation_turn/answer_fingerprint、297部署源码SHA及相册0导入0embedding回执；四阶段Judge真实原包与汇总usage一致。所有已存QA原包请求SHA/响应ID唯一/关思考及新组temp0top_p1验证通过。完整答案/轨迹/raw及计算只100，本机仅paired81-summary与RESULTS.md。
